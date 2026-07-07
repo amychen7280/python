@@ -2,8 +2,9 @@
 import yfinance as yf
 import pandas as pd
 import numpy as np
+import platform
 import matplotlib
-matplotlib.use('TkAgg')                     # 使用 Tkinter 後端
+matplotlib.use('TkAgg')
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
 from matplotlib.patches import Rectangle
@@ -16,6 +17,10 @@ import re
 import urllib3
 import datetime
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+
+# 跨平台中文字型設定
+_IS_MAC = platform.system() == 'Darwin'
+_CHINESE_FONT = 'PingFang TC' if _IS_MAC else 'Microsoft JhengHei'
 
 # twstock 中文名稱對照
 try:
@@ -40,7 +45,7 @@ def label_from_symbol(symbol):
     return f"{name}({base})" if name else base
 
 # 設定中文字型（微軟正黑體）
-plt.rcParams['font.sans-serif'] = ['Microsoft JhengHei']
+plt.rcParams['font.sans-serif'] = [_CHINESE_FONT, 'PingFang TC', 'Heiti TC', 'Microsoft JhengHei', 'Noto Sans CJK TC']
 plt.rcParams['axes.unicode_minus'] = False
 
 # 全域快取與預載資料
@@ -338,7 +343,7 @@ class StockApp:
 
         self.info_text = tk.StringVar()
         ttk.Label(self.info_frame, textvariable=self.info_text,
-                  font=('Microsoft JhengHei', 11)).pack(padx=10, pady=8)
+                  font=(_CHINESE_FONT, 11)).pack(padx=10, pady=8)
 
         # 相關係數區：顯示前五名高相關股票
         self.corr_frame = ttk.LabelFrame(root, text="日報酬率相關係數 Top 5")
@@ -346,7 +351,7 @@ class StockApp:
 
         self.corr_text = tk.StringVar(value="查詢後自動計算...")
         ttk.Label(self.corr_frame, textvariable=self.corr_text,
-                  font=('Microsoft JhengHei', 10), justify=tk.LEFT).pack(padx=10, pady=6, anchor=tk.W)
+                  font=(_CHINESE_FONT, 10), justify=tk.LEFT).pack(padx=10, pady=6, anchor=tk.W)
 
         # 旋轉動畫狀態
         self._spinner_running = False
@@ -553,7 +558,7 @@ class StockApp:
 
         # 標題
         tk.Label(popup, text=f"  {day.strftime('%Y-%m-%d')} ({day.strftime('%A')})",
-                 font=('Microsoft JhengHei', 12, 'bold'), fg='#00bcd4', bg=bg).pack(fill=tk.X, pady=(10, 5))
+                 font=(_CHINESE_FONT, 12, 'bold'), fg='#00bcd4', bg=bg).pack(fill=tk.X, pady=(10, 5))
 
         # 資料表格
         data = [
@@ -574,13 +579,13 @@ class StockApp:
 
         for i, (label, value, color) in enumerate(data):
             r_bg = row_bg if i % 2 == 0 else bg
-            tk.Label(table_frame, text=label, font=('Microsoft JhengHei', 10),
+            tk.Label(table_frame, text=label, font=(_CHINESE_FONT, 10),
                      fg='#aaaaaa', bg=r_bg, anchor='w').grid(row=i, column=0, sticky='w', padx=(10, 5), pady=4)
-            tk.Label(table_frame, text=value, font=('Microsoft JhengHei', 10, 'bold'),
+            tk.Label(table_frame, text=value, font=(_CHINESE_FONT, 10, 'bold'),
                      fg=color, bg=r_bg, anchor='e').grid(row=i, column=1, sticky='e', padx=(5, 10), pady=4)
 
         # 關閉按鈕
-        tk.Button(popup, text="關閉", command=popup.destroy, font=('Microsoft JhengHei', 10),
+        tk.Button(popup, text="關閉", command=popup.destroy, font=(_CHINESE_FONT, 10),
                   bg='#333333', fg='white', activebackground='#555555', relief=tk.FLAT,
                   padx=20, pady=5).pack(pady=(5, 10))
 
@@ -788,7 +793,7 @@ class StockApp:
         self.ax.text(0.02, 0.82,
                      f'MC 上漲 {up_prob:.1f}% / 下跌 {100-up_prob:.1f}%　MA5/MA10 {direction}頭',
                      transform=self.ax.transAxes, fontsize=8, color='#e0e0e0',
-                     fontfamily='Microsoft JhengHei', verticalalignment='top',
+                     fontfamily=_CHINESE_FONT, verticalalignment='top',
                      bbox=dict(boxstyle='round,pad=0.3', facecolor='#1a1a2e', edgecolor='#555555'))
 
         self.ax.legend(handles=legend_handles, fontsize=7, loc='lower right',
@@ -815,7 +820,7 @@ class StockApp:
                         edgecolors='white', linewidth=0.5)
         self.ax.annotate(f'  預測 {pred[-1]:.2f}', xy=(future_dates[-1], pred[-1]),
                          xytext=(0, 15), textcoords='offset points',
-                         fontsize=9, color='#888888', fontweight='bold', fontfamily='Microsoft JhengHei')
+                         fontsize=9, color='#888888', fontweight='bold', fontfamily=_CHINESE_FONT)
         self.ax.axvspan(df.index[-1], future_dates[-1], alpha=0.04, color='#888888')
         from matplotlib.lines import Line2D
         self.ax.legend(handles=[
@@ -844,7 +849,7 @@ class StockApp:
                         edgecolors='white', linewidth=0.5)
         self.ax.annotate(f'  預測 {pred[-1]:.2f}', xy=(future_dates[-1], pred[-1]),
                          xytext=(0, 15), textcoords='offset points',
-                         fontsize=9, color='#ff9800', fontweight='bold', fontfamily='Microsoft JhengHei')
+                         fontsize=9, color='#ff9800', fontweight='bold', fontfamily=_CHINESE_FONT)
         self.ax.axvspan(df.index[-1], future_dates[-1], alpha=0.04, color='#ff9800')
         from matplotlib.lines import Line2D
         self.ax.legend(handles=[
@@ -880,18 +885,18 @@ class StockApp:
                         edgecolors='white', linewidth=0.5)
         self.ax.annotate(f'  均值 {mc_mean[-1]:.2f}', xy=(future_dates[-1], mc_mean[-1]),
                          xytext=(0, 15), textcoords='offset points',
-                         fontsize=9, color='#bb86fc', fontweight='bold', fontfamily='Microsoft JhengHei')
+                         fontsize=9, color='#bb86fc', fontweight='bold', fontfamily=_CHINESE_FONT)
         self.ax.annotate(f'{mc_p95[-1]:.2f}', xy=(future_dates[-1], mc_p95[-1]),
                          xytext=(0, 5), textcoords='offset points',
-                         fontsize=7, color='#888888', fontfamily='Microsoft JhengHei')
+                         fontsize=7, color='#888888', fontfamily=_CHINESE_FONT)
         self.ax.annotate(f'{mc_p5[-1]:.2f}', xy=(future_dates[-1], mc_p5[-1]),
                          xytext=(0, -10), textcoords='offset points',
-                         fontsize=7, color='#888888', fontfamily='Microsoft JhengHei')
+                         fontsize=7, color='#888888', fontfamily=_CHINESE_FONT)
         up_prob = np.mean(sims[:, -1] > S0) * 100
         self.ax.text(0.02, 0.82,
                      f'上漲機率 {up_prob:.1f}%　下跌機率 {100-up_prob:.1f}%',
                      transform=self.ax.transAxes, fontsize=9, color='#e0e0e0',
-                     fontfamily='Microsoft JhengHei', verticalalignment='top',
+                     fontfamily=_CHINESE_FONT, verticalalignment='top',
                      bbox=dict(boxstyle='round,pad=0.3', facecolor='#1a1a2e', edgecolor='#555555'))
         self.ax.axvspan(df.index[-1], future_dates[-1], alpha=0.04, color='#bb86fc')
         from matplotlib.lines import Line2D
@@ -941,7 +946,7 @@ class StockApp:
                         edgecolors='white', linewidth=0.5)
         self.ax.annotate(f'  預測 {pred[-1]:.2f}', xy=(future_dates[-1], pred[-1]),
                          xytext=(0, 15), textcoords='offset points',
-                         fontsize=9, color='#00bcd4', fontweight='bold', fontfamily='Microsoft JhengHei')
+                         fontsize=9, color='#00bcd4', fontweight='bold', fontfamily=_CHINESE_FONT)
         self.ax.axvspan(df.index[-1], future_dates[-1], alpha=0.04, color='#00bcd4')
         from matplotlib.lines import Line2D
         self.ax.legend(handles=[
@@ -996,11 +1001,11 @@ class StockApp:
                         edgecolors='white', linewidth=0.5)
         self.ax.annotate(f'  預測 {pred[-1]:.2f}', xy=(future_dates[-1], pred[-1]),
                          xytext=(0, 15), textcoords='offset points',
-                         fontsize=9, color=color, fontweight='bold', fontfamily='Microsoft JhengHei')
+                         fontsize=9, color=color, fontweight='bold', fontfamily=_CHINESE_FONT)
         self.ax.text(0.02, 0.82,
                      f'MA5/MA10 {direction}　MA5={ma5[-1]:.2f} MA10={ma10[-1]:.2f}',
                      transform=self.ax.transAxes, fontsize=9, color='#e0e0e0',
-                     fontfamily='Microsoft JhengHei', verticalalignment='top',
+                     fontfamily=_CHINESE_FONT, verticalalignment='top',
                      bbox=dict(boxstyle='round,pad=0.3', facecolor='#1a1a2e', edgecolor='#555555'))
         self.ax.axvspan(df.index[-1], future_dates[-1], alpha=0.04, color=color)
         from matplotlib.lines import Line2D
@@ -1052,11 +1057,11 @@ class StockApp:
                         edgecolors='white', linewidth=0.5)
         self.ax.annotate(f'  預測 {pred[-1]:.2f}', xy=(future_dates[-1], pred[-1]),
                          xytext=(0, 15), textcoords='offset points',
-                         fontsize=9, color='#e040fb', fontweight='bold', fontfamily='Microsoft JhengHei')
+                         fontsize=9, color='#e040fb', fontweight='bold', fontfamily=_CHINESE_FONT)
         self.ax.text(0.02, 0.82,
                      f'布林通道　上軌 {upper_band:.2f}　MA20 {current_ma:.2f}　下軌 {lower_band:.2f}',
                      transform=self.ax.transAxes, fontsize=9, color='#e0e0e0',
-                     fontfamily='Microsoft JhengHei', verticalalignment='top',
+                     fontfamily=_CHINESE_FONT, verticalalignment='top',
                      bbox=dict(boxstyle='round,pad=0.3', facecolor='#1a1a2e', edgecolor='#555555'))
         self.ax.axvspan(df.index[-1], future_dates[-1], alpha=0.04, color='#e040fb')
         from matplotlib.lines import Line2D
@@ -1235,7 +1240,7 @@ class StockApp:
                                transform=self.ax.transAxes,
                                fontsize=7.5, color=color, fontweight='bold',
                                va='top', ha='left', zorder=20,
-                               fontfamily='Microsoft JhengHei')
+                               fontfamily=_CHINESE_FONT)
             self._ma_texts.append(txt)
 
         # K線圖格式
